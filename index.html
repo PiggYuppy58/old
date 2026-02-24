@@ -177,11 +177,10 @@
         }
         .easter-egg:hover {
             opacity: 0.4;
-            background: rgba(255, 215, 0, 0.25); /* золотистый отблеск */
+            background: rgba(255, 215, 0, 0.25);
             border-color: rgba(255, 255, 255, 0.3);
             backdrop-filter: blur(2px);
         }
-        /* делаем небольшую подсказку при наведении (только для десктопа) */
         .easter-egg:hover::after {
             content: "???";
             position: absolute;
@@ -212,11 +211,10 @@
         <div class="sub" id="page-sub" data-en="click any button to launch the game (opens in new tab)" data-ru="нажми на кнопку, чтобы запустить игру (откроется в новой вкладке)">click any button to launch the game (opens in new tab)</div>
 
         <div class="button-grid">
-            <!-- все 18 кнопок (с заменой Color Water Sort 3D на State.io) + новая Monster Tracks (19) -->
-
+            <!-- ========== существующие 19 кнопок ========== -->
             <!-- 1 -->
             <a href="https://piggyuppy58.github.io/Block%20Blast.html" class="game-btn" target="_blank" rel="noopener" data-en="📦 Block Blast" data-ru="📦 Блок Бласт">📦 Block Blast</a>
-            <!-- 2: State.io -->
+            <!-- 2 -->
             <a href="https://piggyuppy58.github.io/State.io.html" class="game-btn" target="_blank" rel="noopener" data-en="⚔️ State.io" data-ru="⚔️ State.io">⚔️ State.io</a>
             <!-- 3 -->
             <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Epstein's.html" class="game-btn" target="_blank" rel="noopener" data-en="🌙 Five Nights at Epstein's" data-ru="🌙 Пять ночей у Эпштейна">🌙 Five Nights at Epstein's</a>
@@ -250,30 +248,43 @@
             <a href="https://piggyuppy58.github.io/R.E.P.O.html" class="game-btn" target="_blank" rel="noopener" data-en="⚙️ R.E.P.O" data-ru="⚙️ Р.Е.П.О">⚙️ R.E.P.O</a>
             <!-- 18 -->
             <a href="https://piggyuppy58.github.io/Terraria.html" class="game-btn" target="_blank" rel="noopener" data-en="🌳 Terraria" data-ru="🌳 Террария">🌳 Terraria</a>
-            <!-- 19: NEW - Monster Tracks -->
+            <!-- 19 -->
             <a href="https://piggyuppy58.github.io/Monster%20Tracks.html" class="game-btn" target="_blank" rel="noopener" data-en="🚗 Monster Tracks" data-ru="🚗 Монстр Треки">🚗 Monster Tracks</a>
+
+            <!-- ========== НОВЫЕ 8 ИГР ========== -->
+            <!-- 20: Bridge Race -->
+            <a href="https://piggyuppy58.github.io/Bridge%20Race.html" class="game-btn" target="_blank" rel="noopener" data-en="🏁 Bridge Race" data-ru="🏁 Бридж Рейс">🏁 Bridge Race</a>
+            <!-- 21: Schoolboy Runaway -->
+            <a href="https://piggyuppy58.github.io/Schoolboy%20Runaway.html" class="game-btn" target="_blank" rel="noopener" data-en="🏃 Schoolboy Runaway" data-ru="🏃 Сбежавший школьник">🏃 Schoolboy Runaway</a>
+            <!-- 22: Half Life -->
+            <a href="https://piggyuppy58.github.io/Half%20Life.html" class="game-btn" target="_blank" rel="noopener" data-en="☢️ Half Life" data-ru="☢️ Халф-Лайф">☢️ Half Life</a>
+            <!-- 23: FNaF 4: Halloween -->
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's%204_%20Halloween.html" class="game-btn" target="_blank" rel="noopener" data-en="🎃 FNaF 4: Halloween" data-ru="🎃 ФНАФ 4: Хэллоуин">🎃 FNaF 4: Halloween</a>
+            <!-- 24: Buckshot Roulette -->
+            <a href="https://piggyuppy58.github.io/Buckshot%20Roulette.html" class="game-btn" target="_blank" rel="noopener" data-en="🔫 Buckshot Roulette" data-ru="🔫 Бакашот Рулетка">🔫 Buckshot Roulette</a>
+            <!-- 25: FNaF: Ultimate Custom Night -->
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's_%20Ultimate%20Custom%20Night.html" class="game-btn" target="_blank" rel="noopener" data-en="⚙️ FNaF: Ultimate Custom Night" data-ru="⚙️ ФНАФ: Ультимативная кастомная ночь">⚙️ FNaF: Ultimate Custom Night</a>
+            <!-- 26: FNaF: Pizza Simulator -->
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's_%20Pizza%20Simulator.html" class="game-btn" target="_blank" rel="noopener" data-en="🍕 FNaF: Pizza Simulator" data-ru="🍕 ФНАФ: Пиццерия симулятор">🍕 FNaF: Pizza Simulator</a>
+            <!-- 27: FNaF: Sister Location -->
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's_%20Sister%20Location.html" class="game-btn" target="_blank" rel="noopener" data-en="🧪 FNaF: Sister Location" data-ru="🧪 ФНАФ: Сестринская локация">🧪 FNaF: Sister Location</a>
         </div>
 
         <footer>
             <span class="note" id="footer-note" data-en="🎯 buttons open directly — all games hosted on piggyuppy58.github.io" data-ru="🎯 кнопки открывают игры напрямую — все игры на piggyuppy58.github.io">🎯 buttons open directly — all games hosted on piggyuppy58.github.io</span>
         </footer>
 
-        <!-- ========== Easter egg (hidden link to SALO) ========== -->
+        <!-- Easter egg (hidden link to SALO) -->
         <a href="https://piggyuppy58.github.io/SALO.html" class="easter-egg" target="_blank" rel="noopener" title="???" aria-label="secret game"></a>
     </div>
 
     <script>
         (function() {
-            // language switcher functionality
             const langButtons = document.querySelectorAll('.lang-btn');
-            const translatableElements = document.querySelectorAll('[data-en][data-ru]'); // all elements that have both language attributes
+            const translatableElements = document.querySelectorAll('[data-en][data-ru]');
 
-            // Function to set language
             function setLanguage(lang) {
-                // update html lang attribute
                 document.documentElement.lang = lang;
-
-                // update all elements with data-en and data-ru
                 translatableElements.forEach(el => {
                     const enText = el.getAttribute('data-en');
                     const ruText = el.getAttribute('data-ru');
@@ -283,8 +294,6 @@
                         el.textContent = enText;
                     }
                 });
-
-                // update active class on switcher buttons
                 langButtons.forEach(btn => {
                     const btnLang = btn.getAttribute('data-lang');
                     if (btnLang === lang) {
@@ -295,7 +304,6 @@
                 });
             }
 
-            // add click listeners
             langButtons.forEach(btn => {
                 btn.addEventListener('click', function(e) {
                     const lang = this.getAttribute('data-lang');
@@ -303,8 +311,7 @@
                 });
             });
 
-            // initial language from default (EN is active)
-            setLanguage('en');
+            setLanguage('en'); // start with English
         })();
     </script>
 </body>
