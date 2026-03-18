@@ -3,89 +3,376 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Игровой Портал</title>
+    <title>Мой Игровой Портал</title>
     <style>
+        /* Основные стили страницы в стиле киберпанк/гейминг */
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #121212;
-            color: #ffffff;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #121212 100%);
+            color: #e0e0e0;
             margin: 0;
-            padding: 20px;
+            padding: 40px 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Геометрический узор на фоне */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(187, 134, 252, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(187, 134, 252, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
         }
 
         h1 {
-            margin-bottom: 30px;
+            font-size: 3rem;
+            margin-bottom: 50px;
             text-align: center;
-            color: #bb86fc;
+            background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.5));
+            animation: titlePulse 3s infinite ease-in-out;
         }
 
-        .button-container {
+        @keyframes titlePulse {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.5)); }
+            50% { filter: drop-shadow(0 0 20px rgba(0, 242, 254, 0.8)); }
+        }
+
+        /* Контейнер для карточек */
+        .game-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
             width: 100%;
-            max-width: 1200px;
+            max-width: 1300px;
         }
 
-        .game-button {
-            display: inline-block;
-            background-color: #1f1f2e;
-            color: #e0e0e0;
-            text-decoration: none;
-            padding: 15px 20px;
-            border-radius: 8px;
-            text-align: center;
-            font-size: 16px;
-            font-weight: bold;
-            border: 2px solid #33334d;
-            transition: all 0.3s ease;
+        /* Стиль отдельной карточки игры */
+        .game-card {
+            background: rgba(31, 31, 46, 0.6);
+            border: 1px solid rgba(51, 51, 77, 0.5);
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
         }
 
-        .game-button:hover {
-            background-color: #bb86fc;
-            color: #121212;
+        /* Эффект при наведении на карточку */
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.02);
             border-color: #bb86fc;
-            transform: translateY(-3px);
-            box-shadow: 0 6px 12px rgba(187, 134, 252, 0.4);
+            box-shadow: 0 10px 20px rgba(187, 134, 252, 0.2);
+            background: rgba(31, 31, 46, 0.8);
+        }
+
+        /* Декоративный элемент угла */
+        .game-card::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            background: #bb86fc;
+            transform: rotate(45deg);
+            opacity: 0.1;
+            transition: opacity 0.3s;
+        }
+
+        .game-card:hover::after {
+            opacity: 0.5;
+        }
+
+        .game-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin: 0 0 10px 0;
+            line-height: 1.2;
+        }
+
+        /* Метка жанра */
+        .game-genre {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(187, 134, 252, 0.1);
+            color: #bb86fc;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        /* Кнопка "ИГРАТЬ" */
+        .play-button {
+            display: block;
+            background: transparent;
+            color: #00f2fe;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 2px solid #00f2fe;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 0 5px rgba(0, 242, 254, 0.3);
+        }
+
+        /* Эффект при наведении на кнопку */
+        .play-button:hover {
+            background-color: #00f2fe;
+            color: #121212;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.7);
+            transform: translateY(-2px);
+        }
+
+        /* Эффект нажатия */
+        .play-button:active {
+            transform: translateY(1px);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
         }
     </style>
 </head>
 <body>
 
-    <h1>Моя коллекция игр</h1>
+    <h1>МОЙ ИГРОВОЙ ПОРТАЛ</h1>
 
-    <div class="button-container">
-        <a href="https://piggyuppy58.github.io/Block%20Blast.html" class="game-button" target="_blank">Block Blast</a>
-        <a href="https://piggyuppy58.github.io/State.io.html" class="game-button" target="_blank">State.io</a>
-        <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Epstein's.html" class="game-button" target="_blank">Five Nights at Epstein's</a>
-        <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's%202.html" class="game-button" target="_blank">FNAF 2</a>
-        <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's%203.html" class="game-button" target="_blank">FNAF 3</a>
-        <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's%204.html" class="game-button" target="_blank">FNAF 4</a>
-        <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's.html" class="game-button" target="_blank">Five Nights at Freddy's</a>
-        <a href="https://piggyuppy58.github.io/Geometry%20Dash%20Lite%20(REMAKE).html" class="game-button" target="_blank">Geometry Dash Lite</a>
-        <a href="https://piggyuppy58.github.io/Google%20Feud.html" class="game-button" target="_blank">Google Feud</a>
-        <a href="https://piggyuppy58.github.io/Minecraft%201.12.2.html" class="game-button" target="_blank">Minecraft 1.12.2</a>
-        <a href="https://piggyuppy58.github.io/Minecraft%201.21.4.html" class="game-button" target="_blank">Minecraft 1.21.4</a>
-        <a href="https://piggyuppy58.github.io/Minecraft%20Indev.html" class="game-button" target="_blank">Minecraft Indev</a>
-        <a href="https://piggyuppy58.github.io/Minecraft%20Beta%201.7.3%20.html" class="game-button" target="_blank">Minecraft Beta 1.7.3</a>
-        <a href="https://piggyuppy58.github.io/Minecraft%20Beta%201.3%20.html" class="game-button" target="_blank">Minecraft Beta 1.3</a>
-        <a href="https://piggyuppy58.github.io/Minecraft%20Alpha%201.2.6%20.html" class="game-button" target="_blank">Minecraft Alpha 1.2.6</a>
-        <a href="https://piggyuppy58.github.io/Minecraft%201.5.2%20.html" class="game-button" target="_blank">Minecraft 1.5.2</a>
-        <a href="https://piggyuppy58.github.io/R.E.P.O.html" class="game-button" target="_blank">R.E.P.O.</a>
-        <a href="https://piggyuppy58.github.io/Terraria.html" class="game-button" target="_blank">Terraria</a>
-        <a href="https://piggyuppy58.github.io/Monster%20Tracks.html" class="game-button" target="_blank">Monster Tracks</a>
-        <a href="https://piggyuppy58.github.io/Bridge%20Race.html" class="game-button" target="_blank">Bridge Race</a>
-        <a href="https://piggyuppy58.github.io/Schoolboy%20Runaway.html" class="game-button" target="_blank">Schoolboy Runaway</a>
-        <a href="https://piggyuppy58.github.io/Half%20Life.html" class="game-button" target="_blank">Half Life</a>
-        <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's%204_%20Halloween.html" class="game-button" target="_blank">FNAF 4: Halloween</a>
-        <a href="https://piggyuppy58.github.io/Buckshot%20Roulette.html" class="game-button" target="_blank">Buckshot Roulette</a>
-        <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's_%20Ultimate%20Custom%20Night.html" class="game-button" target="_blank">FNAF: Ultimate Custom Night</a>
-        <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's_%20Pizza%20Simulator.html" class="game-button" target="_blank">FNAF: Pizza Simulator</a>
-        <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's_%20Sister%20Location.html" class="game-button" target="_blank">FNAF: Sister Location</a>
+    <div class="game-grid">
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Аркада</div>
+                <p class="game-title">Block Blast</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Block%20Blast.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Стратегия</div>
+                <p class="game-title">State.io</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/State.io.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Хоррор</div>
+                <p class="game-title">Five Nights at Epstein's</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Epstein's.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Хоррор</div>
+                <p class="game-title">FNAF 2</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's%202.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Хоррор</div>
+                <p class="game-title">FNAF 3</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's%203.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Хоррор</div>
+                <p class="game-title">FNAF 4</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's%204.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Хоррор</div>
+                <p class="game-title">Five Nights at Freddy's</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Ритм-игра</div>
+                <p class="game-title">Geometry Dash Lite</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Geometry%20Dash%20Lite%20(REMAKE).html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Викторина</div>
+                <p class="game-title">Google Feud</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Google%20Feud.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Minecraft</div>
+                <p class="game-title">Minecraft 1.12.2</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Minecraft%201.12.2.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Minecraft</div>
+                <p class="game-title">Minecraft 1.21.4</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Minecraft%201.21.4.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Minecraft</div>
+                <p class="game-title">Minecraft Indev</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Minecraft%20Indev.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Minecraft</div>
+                <p class="game-title">Minecraft Beta 1.7.3</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Minecraft%20Beta%201.7.3%20.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Minecraft</div>
+                <p class="game-title">Minecraft Beta 1.3</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Minecraft%20Beta%201.3%20.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Minecraft</div>
+                <p class="game-title">Minecraft Alpha 1.2.6</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Minecraft%20Alpha%201.2.6%20.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Minecraft</div>
+                <p class="game-title">Minecraft 1.5.2</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Minecraft%201.5.2%20.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Экшен</div>
+                <p class="game-title">R.E.P.O.</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/R.E.P.O.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Песочница</div>
+                <p class="game-title">Terraria</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Terraria.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Гонки</div>
+                <p class="game-title">Monster Tracks</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Monster%20Tracks.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Аркада</div>
+                <p class="game-title">Bridge Race</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Bridge%20Race.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Экшен</div>
+                <p class="game-title">Schoolboy Runaway</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Schoolboy%20Runaway.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Шутер</div>
+                <p class="game-title">Half Life</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Half%20Life.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Хоррор</div>
+                <p class="game-title">FNAF 4: Halloween</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's%204_%20Halloween.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Экшен/Хоррор</div>
+                <p class="game-title">Buckshot Roulette</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Buckshot%20Roulette.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Хоррор</div>
+                <p class="game-title">FNAF: Ultimate Custom Night</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's_%20Ultimate%20Custom%20Night.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Хоррор</div>
+                <p class="game-title">FNAF: Pizza Simulator</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's_%20Pizza%20Simulator.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
+
+        <div class="game-card">
+            <div>
+                <div class="game-genre">Хоррор</div>
+                <p class="game-title">FNAF: Sister Location</p>
+            </div>
+            <a href="https://piggyuppy58.github.io/Five%20Nights%20at%20Freddy's_%20Sister%20Location.html" class="play-button" target="_blank">ИГРАТЬ</a>
+        </div>
     </div>
 
 </body>
