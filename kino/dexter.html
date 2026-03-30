@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Dexter | Полная вселенная</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0c12 0%, #12151e 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: #f0f3fa;
+            padding: 2rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #c0252a, #e05a5f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .header p {
+            color: #a0a9c0;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .player-section {
+            background: #0b0e16;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .video-wrapper {
+            position: relative;
+            background: #000000;
+            width: 100%;
+        }
+        video {
+            width: 100%;
+            display: block;
+            aspect-ratio: 16 / 9;
+            background-color: #000;
+            outline: none;
+        }
+        .episode-info {
+            padding: 1rem 1.5rem;
+            background: #0f121c;
+            border-top: 1px solid #232837;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .now-playing {
+            font-weight: 600;
+            background: #1e243b;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+        }
+        .now-playing span {
+            color: #e05a5f;
+            margin-right: 6px;
+        }
+        .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .quality-badge {
+            font-size: 0.75rem;
+            background: #2a2f44;
+            padding: 0.3rem 0.9rem;
+            border-radius: 50px;
+            color: #b9c3e6;
+        }
+        .autoplay-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            background: #1a1e2f;
+            padding: 0.2rem 1rem 0.2rem 1.2rem;
+            border-radius: 60px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+        }
+        .autoplay-toggle:hover {
+            background: #2a2f44;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #3a3f5e;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 17px;
+            width: 17px;
+            left: 3px;
+            bottom: 2.5px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #c0252a;
+        }
+        input:checked + .slider:before {
+            transform: translateX(21px);
+        }
+        .toggle-label {
+            font-weight: 500;
+        }
+
+        .seasons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .season-card {
+            background: rgba(18, 22, 32, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        .season-card.prequel-card {
+            border-left: 4px solid #e05a5f;
+            background: rgba(25, 20, 30, 0.8);
+        }
+        .season-card.newblood-card {
+            border-left: 4px solid #3b82f6;
+            background: rgba(30, 40, 55, 0.8);
+        }
+        .season-card.resurrection-card {
+            border-left: 4px solid #8b5cf6;
+            background: rgba(45, 35, 60, 0.8);
+        }
+        .season-header {
+            background: #13182a;
+            padding: 0.9rem 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-bottom: 1px solid #2a314b;
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .season-number {
+            background: #c0252a;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            color: white;
+            box-shadow: 0 2px 8px rgba(192,37,42,0.3);
+        }
+        .prequel-card .season-number {
+            background: #b5602c;
+            box-shadow: 0 2px 8px rgba(181,96,44,0.4);
+        }
+        .newblood-card .season-number {
+            background: #2563eb;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.4);
+        }
+        .resurrection-card .season-number {
+            background: #7c3aed;
+            box-shadow: 0 2px 8px rgba(124,58,237,0.4);
+        }
+        .season-sub {
+            font-size: 0.8rem;
+            color: #8f9bb5;
+        }
+        .episodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            padding: 1.4rem 1.5rem;
+        }
+        .ep-btn {
+            background: #1b1f30;
+            border: none;
+            color: #eef3ff;
+            font-weight: 500;
+            padding: 0.7rem 0.2rem;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            letter-spacing: 0.3px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            font-family: inherit;
+        }
+        .ep-btn:hover {
+            background: #c0252a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(192,37,42,0.35);
+            color: white;
+        }
+        .ep-btn.active-ep {
+            background: #c0252a;
+            box-shadow: 0 0 0 2px #ff9f9f, 0 4px 12px rgba(0,0,0,0.4);
+            color: white;
+            font-weight: bold;
+        }
+        .loading-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            backdrop-filter: blur(6px);
+            z-index: 10;
+            border-radius: 20px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.75rem;
+            color: #5a637c;
+        }
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .episodes-grid {
+                grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+                gap: 10px;
+                padding: 1rem;
+            }
+            .season-header {
+                font-size: 1.2rem;
+                padding: 0.7rem 1rem;
+            }
+            .ep-btn {
+                font-size: 0.75rem;
+                padding: 0.5rem 0.1rem;
+            }
+            .episode-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .controls-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>DEXTER: ПОЛНАЯ ВСЕЛЕННАЯ</h1>
+        <p>🔪 Первородный грех | Сезоны 1–8 | Новая кровь | Воскрешение 🩸</p>
+    </div>
+
+    <div class="player-section">
+        <div class="video-wrapper" style="position: relative;">
+            <video id="videoPlayer" controls preload="metadata" poster="https://via.placeholder.com/1920x1080/11161f/880e14?text=DEXTER" style="width:100%"></video>
+            <div id="loadingIndicator" class="loading-overlay">⚡ ЗАГРУЗКА ПОТОКА...</div>
+        </div>
+        <div class="episode-info">
+            <div class="now-playing"><span>🎬 Сейчас играет:</span> <span id="currentEpisodeLabel">—</span></div>
+            <div class="controls-right">
+                <div class="quality-badge">📺 Full HD / 4K (HLS)</div>
+                <label class="autoplay-toggle" id="autoplayToggleLabel">
+                    <span class="toggle-label">⏩ Автоследующая</span>
+                    <div class="switch">
+                        <input type="checkbox" id="autoplayCheckbox">
+                        <span class="slider"></span>
+                    </div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="seasons-container" id="seasonsContainer"></div>
+    <footer>Все ссылки на видео предоставлены из открытых источников. После окончания серии автоматически включится следующая (если функция активна).</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ИСПРАВЛЕННЫЙ СПИСОК ВСЕХ ЭПИЗОДОВ (ВСЯ ВСЕЛЕННАЯ ДЕКСТЕРА)
+    // Хронологический порядок: Первородный грех → Сезоны 1-8 → Новая кровь → Воскрешение
+    // Заменены ссылки для указанных серий.
+    // --------------------------------------------------------------
+    const episodesData = [
+        // ========== 1. ДЕКСТЕР: ПЕРВОРОДНЫЙ ГРЕХ (ORIGINAL SIN) - season 0 ==========
+        { season: 0, episode: 1, url: "https://s6.lomont.site/content/stream/films/dexter.original.sin.s01e01.tvshows.1080p_867544/hls/1080/index.m3u8", displayTitle: "Серия 1" },
+        { season: 0, episode: 2, url: "https://s6.lomont.site/content/stream/films/dexter.s01e02.tvshows.test_872037/hls/1080/index.m3u8", displayTitle: "Серия 2" },
+        { season: 0, episode: 3, url: "https://s6.lomont.site/content/stream/films/dexter.s01e03.tvshows_872046/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 0, episode: 4, url: "https://s8.lomont.site/content/stream/films/dexter.original.sin.2024.s01e04.fender.bender.1080p.amzn.webdl.ddp5.1.h.264ntb_eniahd_880603/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 0, episode: 5, url: "https://s8.lomont.site/content/stream/films/dexter.original.sin.2025.s01e05.f.is.for.fuckup.1080p.amzn.webdl.ddp5.1.h.264ntb_eniahd_880604/hls/1080/index.m3u8", displayTitle: "Серия 5" },
+        { season: 0, episode: 6, url: "https://s8.lomont.site/content/stream/films/dexter.original.sin.2025.s01e06.the.joy.of.killing.1080p.amzn.webdl.ddp5.1.h.264ntb_eniahd_880605/hls/1080/index.m3u8", displayTitle: "Серия 6" },
+        { season: 0, episode: 7, url: "https://s5.lomont.site/content/stream/films/dexter.original.sin.2025.s01e07.the.big.bad.body.problem.1080p.amzn.webdl.ddp5.1.h.264ntb_eniahd_885186/hls/1080/index.m3u8", displayTitle: "Серия 7" },
+        { season: 0, episode: 8, url: "https://s5.lomont.site/content/stream/films/dexter.original.sin.2025.s01e08.business.and.pleasure.2160p.pmtp.webdl.ddp5.1.dv.hdr.x265ntb_eniahd_887451/hls/2160/index.m3u8", displayTitle: "Серия 8 (4K)" },
+        { season: 0, episode: 9, url: "https://s8.lomont.site/content/stream/films/dexter.original.sin.2025.s01e09.blood.drive.1080p.amzn.webdl.ddp5.1.h.264ntb_eniahd_888849/hls/1080/index.m3u8", displayTitle: "Серия 9" },
+        { season: 0, episode: 10, url: "https://s6.lomont.site/content/stream/films/dexter.s01e10.tvshows.1080_891439/hls/1080/index.m3u8", displayTitle: "Серия 10" },
+        
+        // ========== 2. КЛАССИЧЕСКИЕ СЕЗОНЫ 1-8 (ИСПРАВЛЕННЫЕ ССЫЛКИ) ==========
+        // Сезон 1: исправлены e7, e8, e9, e10, e11
+        { season: 1, episode: 1, url: "https://s8.lomont.site/content/stream/films/dexter.s01e01.1080p.filmsclub.tvshows_770319/hls/1080/index.m3u8", displayTitle: "Серия 1" },
+        { season: 1, episode: 2, url: "https://s8.lomont.site/content/stream/films/dexter.s01e02.1080p.filmsclub.tvshows_770320/hls/1080/index.m3u8", displayTitle: "Серия 2" },
+        { season: 1, episode: 3, url: "https://s8.lomont.site/content/stream/films/dexter.s01e03.1080p.filmsclub.tvshows_770321/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 1, episode: 4, url: "https://s8.lomont.site/content/stream/films/dexter.s01e04.1080p.filmsclub.tvshows_770322/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 1, episode: 5, url: "https://s8.lomont.site/content/stream/films/dexter.s01e05.1080p.filmsclub.tvshows_770323/hls/1080/index.m3u8", displayTitle: "Серия 5" },
+        { season: 1, episode: 6, url: "https://s8.lomont.site/content/stream/films/dexter.s01e06.1080p.filmsclub.tvshows_770324/hls/1080/index.m3u8", displayTitle: "Серия 6" },
+        { season: 1, episode: 7, url: "https://s8.lomont.site/content/stream/films/dexter.s01e07.1080p.filmsclub.tvshows_770325/hls/1080/index.m3u8", displayTitle: "Серия 7" },          // исправлено
+        { season: 1, episode: 8, url: "https://s6.lomont.site/content/stream/films/dexter.s01e08.1080p.filmsclub.tvshows_770326/hls/1080/index.m3u8", displayTitle: "Серия 8" },          // исправлено
+        { season: 1, episode: 9, url: "https://s6.lomont.site/content/stream/films/dexter.s01e09.1080p.filmsclub.tvshows_770327/hls/1080/index.m3u8", displayTitle: "Серия 9" },          // исправлено
+        { season: 1, episode: 10, url: "https://s6.lomont.site/content/stream/films/dexter.s01e10.1080p.filmsclub.tvshows_770328/hls/1080/index.m3u8", displayTitle: "Серия 10" },         // исправлено
+        { season: 1, episode: 11, url: "https://s5.lomont.site/content/stream/films/dexter.s01e11.1080p.filmsclub.tvshows_770329/hls/1080/index.m3u8", displayTitle: "Серия 11" },         // исправлено
+        { season: 1, episode: 12, url: "https://s8.lomont.site/content/stream/films/dexter.s01e12.1080p.filmsclub.tvshows_770330/hls/1080/index.m3u8", displayTitle: "Серия 12" },
+        
+        // Сезон 2: исправлены e5, e6, e10
+        { season: 2, episode: 1, url: "https://s8.lomont.site/content/stream/films/dexter.s02e01.1080p.filmsclub.tvshows_770331/hls/1080/index.m3u8", displayTitle: "Серия 1" },
+        { season: 2, episode: 2, url: "https://s8.lomont.site/content/stream/films/dexter.s02e02.1080p.filmsclub.tvshows_770332/hls/1080/index.m3u8", displayTitle: "Серия 2" },
+        { season: 2, episode: 3, url: "https://s8.lomont.site/content/stream/films/dexter.s02e03.1080p.filmsclub.tvshows_770333/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 2, episode: 4, url: "https://s8.lomont.site/content/stream/films/dexter.s02e04.1080p.filmsclub.tvshows_770334/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 2, episode: 5, url: "https://s6.lomont.site/content/stream/films/dexter.s02e05.1080p.filmsclub.tvshows_770335/hls/1080/index.m3u8", displayTitle: "Серия 5" },          // исправлено
+        { season: 2, episode: 6, url: "https://s6.lomont.site/content/stream/films/dexter.s02e06.1080p.filmsclub.tvshows_770336/hls/1080/index.m3u8", displayTitle: "Серия 6" },          // исправлено
+        { season: 2, episode: 7, url: "https://s8.lomont.site/content/stream/films/dexter.s02e07.1080p.filmsclub.tvshows_770337/hls/1080/index.m3u8", displayTitle: "Серия 7" },
+        { season: 2, episode: 8, url: "https://s6.lomont.site/content/stream/films/dexter.s02e08.1080p.filmsclub.tvshows_770338/hls/1080/index.m3u8", displayTitle: "Серия 8" },
+        { season: 2, episode: 9, url: "https://s6.lomont.site/content/stream/films/dexter.s02e09.1080p.filmsclub.tvshows_770339/hls/1080/index.m3u8", displayTitle: "Серия 9" },
+        { season: 2, episode: 10, url: "https://s5.lomont.site/content/stream/films/dexter.s02e10.1080p.filmsclub.tvshows_770340/hls/1080/index.m3u8", displayTitle: "Серия 10" },         // исправлено
+        { season: 2, episode: 11, url: "https://s6.lomont.site/content/stream/films/dexter.s02e11.1080p.filmsclub.tvshows_770341/hls/1080/index.m3u8", displayTitle: "Серия 11" },
+        { season: 2, episode: 12, url: "https://s6.lomont.site/content/stream/films/dexter.s02e12.1080p.filmsclub.tvshows_770342/hls/1080/index.m3u8", displayTitle: "Серия 12" },
+        
+        // Сезон 3: исправлены e1, e2
+        { season: 3, episode: 1, url: "https://s1.lomont.site/content/stream/films/dexter.s03e01.our.father_285585/hls/1080/index.m3u8", displayTitle: "Серия 1" },                     // исправлено
+        { season: 3, episode: 2, url: "https://s8.lomont.site/content/stream/films/dexter.s03e02.1080p.filmsclub.tvshows_770344/hls/1080/index.m3u8", displayTitle: "Серия 2" },         // исправлено
+        { season: 3, episode: 3, url: "https://s6.lomont.site/content/stream/films/dexter.s03e03.1080p.filmsclub.tvshows_770345/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 3, episode: 4, url: "https://s6.lomont.site/content/stream/films/dexter.s03e04.1080p.filmsclub.tvshows_770346/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 3, episode: 5, url: "https://s6.lomont.site/content/stream/films/dexter.s03e05.1080p.filmsclub.tvshows_770347/hls/1080/index.m3u8", displayTitle: "Серия 5" },
+        { season: 3, episode: 6, url: "https://s6.lomont.site/content/stream/films/dexter.s03e06.1080p.filmsclub.tvshows_770348/hls/1080/index.m3u8", displayTitle: "Серия 6" },
+        { season: 3, episode: 7, url: "https://s6.lomont.site/content/stream/films/dexter.s03e07.1080p.filmsclub.tvshows_770349/hls/1080/index.m3u8", displayTitle: "Серия 7" },
+        { season: 3, episode: 8, url: "https://s6.lomont.site/content/stream/films/dexter.s03e08.1080p.filmsclub.tvshows_770350/hls/1080/index.m3u8", displayTitle: "Серия 8" },
+        { season: 3, episode: 9, url: "https://s6.lomont.site/content/stream/films/dexter.s03e09.1080p.filmsclub.tvshows_770351/hls/1080/index.m3u8", displayTitle: "Серия 9" },
+        { season: 3, episode: 10, url: "https://s6.lomont.site/content/stream/films/dexter.s03e10.1080p.filmsclub.tvshows_770352/hls/1080/index.m3u8", displayTitle: "Серия 10" },
+        { season: 3, episode: 11, url: "https://s6.lomont.site/content/stream/films/dexter.s03e11.1080p.filmsclub.tvshows_770353/hls/1080/index.m3u8", displayTitle: "Серия 11" },
+        { season: 3, episode: 12, url: "https://s6.lomont.site/content/stream/films/dexter.s03e12.1080p.filmsclub.tvshows_770354/hls/1080/index.m3u8", displayTitle: "Серия 12" },
+        
+        // Сезон 4 (без изменений)
+        { season: 4, episode: 1, url: "https://s6.lomont.site/content/stream/films/dexter.s04e01.1080p.filmsclub.tvshows_770355/hls/1080/index.m3u8", displayTitle: "Серия 1" },
+        { season: 4, episode: 2, url: "https://s6.lomont.site/content/stream/films/dexter.s04e02.1080p.filmsclub.tvshows_770356/hls/1080/index.m3u8", displayTitle: "Серия 2" },
+        { season: 4, episode: 3, url: "https://s6.lomont.site/content/stream/films/dexter.s04e03.1080p.filmsclub.tvshows_770357/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 4, episode: 4, url: "https://s6.lomont.site/content/stream/films/dexter.s04e04.1080p.filmsclub.tvshows_770358/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 4, episode: 5, url: "https://s6.lomont.site/content/stream/films/dexter.s04e05.1080p.filmsclub.tvshows_770359/hls/1080/index.m3u8", displayTitle: "Серия 5" },
+        { season: 4, episode: 6, url: "https://s6.lomont.site/content/stream/films/dexter.s04e06.1080p.filmsclub.tvshows_770360/hls/1080/index.m3u8", displayTitle: "Серия 6" },
+        { season: 4, episode: 7, url: "https://s6.lomont.site/content/stream/films/dexter.s04e07.1080p.filmsclub.tvshows_770361/hls/1080/index.m3u8", displayTitle: "Серия 7" },
+        { season: 4, episode: 8, url: "https://s6.lomont.site/content/stream/films/dexter.s04e08.1080p.filmsclub.tvshows_770362/hls/1080/index.m3u8", displayTitle: "Серия 8" },
+        { season: 4, episode: 9, url: "https://s6.lomont.site/content/stream/films/dexter.s04e09.1080p.filmsclub.tvshows_770363/hls/1080/index.m3u8", displayTitle: "Серия 9" },
+        { season: 4, episode: 10, url: "https://s6.lomont.site/content/stream/films/dexter.s04e10.1080p.filmsclub.tvshows_770364/hls/1080/index.m3u8", displayTitle: "Серия 10" },
+        { season: 4, episode: 11, url: "https://s6.lomont.site/content/stream/films/dexter.s04e11.1080p.filmsclub.tvshows_770365/hls/1080/index.m3u8", displayTitle: "Серия 11" },
+        { season: 4, episode: 12, url: "https://s6.lomont.site/content/stream/films/dexter.s04e12.1080p.filmsclub.tvshows_770366/hls/1080/index.m3u8", displayTitle: "Серия 12" },
+        
+        // Сезон 5 (без изменений)
+        { season: 5, episode: 1, url: "https://s6.lomont.site/content/stream/films/dexter.s05e01.1080p.filmsclub.tvshows_770367/hls/1080/index.m3u8", displayTitle: "Серия 1" },
+        { season: 5, episode: 2, url: "https://s6.lomont.site/content/stream/films/dexter.s05e02.1080p.filmsclub.tvshows_770368/hls/1080/index.m3u8", displayTitle: "Серия 2" },
+        { season: 5, episode: 3, url: "https://s6.lomont.site/content/stream/films/dexter.s05e03.1080p.filmsclub.tvshows_770369/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 5, episode: 4, url: "https://s6.lomont.site/content/stream/films/dexter.s05e04.1080p.filmsclub.tvshows_770370/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 5, episode: 5, url: "https://s6.lomont.site/content/stream/films/dexter.s05e05.1080p.filmsclub.tvshows_770371/hls/1080/index.m3u8", displayTitle: "Серия 5" },
+        { season: 5, episode: 6, url: "https://s6.lomont.site/content/stream/films/dexter.s05e06.1080p.filmsclub.tvshows_770372/hls/1080/index.m3u8", displayTitle: "Серия 6" },
+        { season: 5, episode: 7, url: "https://s6.lomont.site/content/stream/films/dexter.s05e07.1080p.filmsclub.tvshows_770373/hls/1080/index.m3u8", displayTitle: "Серия 7" },
+        { season: 5, episode: 8, url: "https://s6.lomont.site/content/stream/films/dexter.s05e08.1080p.filmsclub.tvshows_770374/hls/1080/index.m3u8", displayTitle: "Серия 8" },
+        { season: 5, episode: 9, url: "https://s6.lomont.site/content/stream/films/dexter.s05e09.1080p.filmsclub.tvshows_770375/hls/1080/index.m3u8", displayTitle: "Серия 9" },
+        { season: 5, episode: 10, url: "https://s6.lomont.site/content/stream/films/dexter.s05e10.1080p.filmsclub.tvshows_770376/hls/1080/index.m3u8", displayTitle: "Серия 10" },
+        { season: 5, episode: 11, url: "https://s6.lomont.site/content/stream/films/dexter.s05e11.1080p.filmsclub.tvshows_770377/hls/1080/index.m3u8", displayTitle: "Серия 11" },
+        { season: 5, episode: 12, url: "https://s6.lomont.site/content/stream/films/dexter.s05e12.1080p.filmsclub.tvshows_770378/hls/1080/index.m3u8", displayTitle: "Серия 12" },
+        
+        // Сезон 6: исправлен e12
+        { season: 6, episode: 1, url: "https://s6.lomont.site/content/stream/films/dexter.s06e01.1080p.filmsclub.tvshows_770379/hls/1080/index.m3u8", displayTitle: "Серия 1" },
+        { season: 6, episode: 2, url: "https://s6.lomont.site/content/stream/films/dexter.s06e02.1080p.filmsclub.tvshows_770380/hls/1080/index.m3u8", displayTitle: "Серия 2" },
+        { season: 6, episode: 3, url: "https://s6.lomont.site/content/stream/films/dexter.s06e03.1080p.filmsclub.tvshows_770381/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 6, episode: 4, url: "https://s6.lomont.site/content/stream/films/dexter.s06e04.1080p.filmsclub.tvshows_770382/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 6, episode: 5, url: "https://s6.lomont.site/content/stream/films/dexter.s06e05.1080p.filmsclub.tvshows_770383/hls/1080/index.m3u8", displayTitle: "Серия 5" },
+        { season: 6, episode: 6, url: "https://s6.lomont.site/content/stream/films/dexter.s06e06.1080p.filmsclub.tvshows_770384/hls/1080/index.m3u8", displayTitle: "Серия 6" },
+        { season: 6, episode: 7, url: "https://s6.lomont.site/content/stream/films/dexter.s06e07.1080p.filmsclub.tvshows_770385/hls/1080/index.m3u8", displayTitle: "Серия 7" },
+        { season: 6, episode: 8, url: "https://s6.lomont.site/content/stream/films/dexter.s06e08.1080p.filmsclub.tvshows_770386/hls/1080/index.m3u8", displayTitle: "Серия 8" },
+        { season: 6, episode: 9, url: "https://s6.lomont.site/content/stream/films/dexter.s06e09.1080p.filmsclub.tvshows_770387/hls/1080/index.m3u8", displayTitle: "Серия 9" },
+        { season: 6, episode: 10, url: "https://s6.lomont.site/content/stream/films/dexter.s06e10.1080p.filmsclub.tvshows_770388/hls/1080/index.m3u8", displayTitle: "Серия 10" },
+        { season: 6, episode: 11, url: "https://s6.lomont.site/content/stream/films/dexter.s06e11.1080p.filmsclub.tvshows_770389/hls/1080/index.m3u8", displayTitle: "Серия 11" },
+        { season: 6, episode: 12, url: "https://s8.lomont.site/content/stream/films/dexter.s06e12.1080p.filmsclub.tvshows_770390/hls/1080/index.m3u8", displayTitle: "Серия 12" },          // исправлено
+        
+        // Сезон 7 (без изменений)
+        { season: 7, episode: 1, url: "https://s6.lomont.site/content/stream/films/dexter.s07e01.1080p.filmsclub.tvshows_770391/hls/1080/index.m3u8", displayTitle: "Серия 1" },
+        { season: 7, episode: 2, url: "https://s6.lomont.site/content/stream/films/dexter.s07e02.1080p.filmsclub.tvshows_770392/hls/1080/index.m3u8", displayTitle: "Серия 2" },
+        { season: 7, episode: 3, url: "https://s6.lomont.site/content/stream/films/dexter.s07e03.1080p.filmsclub.tvshows_770393/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 7, episode: 4, url: "https://s6.lomont.site/content/stream/films/dexter.s07e04.1080p.filmsclub.tvshows_770394/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 7, episode: 5, url: "https://s6.lomont.site/content/stream/films/dexter.s07e05.1080p.filmsclub.tvshows_770395/hls/1080/index.m3u8", displayTitle: "Серия 5" },
+        { season: 7, episode: 6, url: "https://s6.lomont.site/content/stream/films/dexter.s07e06.1080p.filmsclub.tvshows_770396/hls/1080/index.m3u8", displayTitle: "Серия 6" },
+        { season: 7, episode: 7, url: "https://s6.lomont.site/content/stream/films/dexter.s07e07.1080p.filmsclub.tvshows_770397/hls/1080/index.m3u8", displayTitle: "Серия 7" },
+        { season: 7, episode: 8, url: "https://s6.lomont.site/content/stream/films/dexter.s07e08.1080p.filmsclub.tvshows_770398/hls/1080/index.m3u8", displayTitle: "Серия 8" },
+        { season: 7, episode: 9, url: "https://s6.lomont.site/content/stream/films/dexter.s07e09.1080p.filmsclub.tvshows_770399/hls/1080/index.m3u8", displayTitle: "Серия 9" },
+        { season: 7, episode: 10, url: "https://s6.lomont.site/content/stream/films/dexter.s07e10.1080p.filmsclub.tvshows_770400/hls/1080/index.m3u8", displayTitle: "Серия 10" },
+        { season: 7, episode: 11, url: "https://s6.lomont.site/content/stream/films/dexter.s07e11.1080p.filmsclub.tvshows_770401/hls/1080/index.m3u8", displayTitle: "Серия 11" },
+        { season: 7, episode: 12, url: "https://s6.lomont.site/content/stream/films/dexter.s07e12.1080p.filmsclub.tvshows_770402/hls/1080/index.m3u8", displayTitle: "Серия 12" },
+        
+        // Сезон 8 (без изменений)
+        { season: 8, episode: 1, url: "https://s6.lomont.site/content/stream/films/dexter.s08e01.1080p.filmsclub.tvshows_770403/hls/1080/index.m3u8", displayTitle: "Серия 1" },
+        { season: 8, episode: 2, url: "https://s6.lomont.site/content/stream/films/dexter.s08e02.1080p.filmsclub.tvshows_770404/hls/1080/index.m3u8", displayTitle: "Серия 2" },
+        { season: 8, episode: 3, url: "https://s6.lomont.site/content/stream/films/dexter.s08e03.1080p.filmsclub.tvshows_770405/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 8, episode: 4, url: "https://s6.lomont.site/content/stream/films/dexter.s08e04.1080p.filmsclub.tvshows_770406/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 8, episode: 5, url: "https://s6.lomont.site/content/stream/films/dexter.s08e05.1080p.filmsclub.tvshows_770407/hls/1080/index.m3u8", displayTitle: "Серия 5" },
+        { season: 8, episode: 6, url: "https://s6.lomont.site/content/stream/films/dexter.s08e06.1080p.filmsclub.tvshows_770408/hls/1080/index.m3u8", displayTitle: "Серия 6" },
+        { season: 8, episode: 7, url: "https://s6.lomont.site/content/stream/films/dexter.s08e07.1080p.filmsclub.tvshows_770409/hls/1080/index.m3u8", displayTitle: "Серия 7" },
+        { season: 8, episode: 8, url: "https://s6.lomont.site/content/stream/films/dexter.s08e08.1080p.filmsclub.tvshows_770410/hls/1080/index.m3u8", displayTitle: "Серия 8" },
+        { season: 8, episode: 9, url: "https://s6.lomont.site/content/stream/films/dexter.s08e09.1080p.filmsclub.tvshows_770411/hls/1080/index.m3u8", displayTitle: "Серия 9" },
+        { season: 8, episode: 10, url: "https://s6.lomont.site/content/stream/films/dexter.s08e10.1080p.filmsclub.tvshows_770412/hls/1080/index.m3u8", displayTitle: "Серия 10" },
+        { season: 8, episode: 11, url: "https://s6.lomont.site/content/stream/films/dexter.s08e11.1080p.filmsclub.tvshows_770413/hls/1080/index.m3u8", displayTitle: "Серия 11" },
+        { season: 8, episode: 12, url: "https://s6.lomont.site/content/stream/films/dexter.s08e12.1080p.filmsclub.tvshows_770414/hls/1080/index.m3u8", displayTitle: "Серия 12" },
+        
+        // ========== 3. ДЕКСТЕР: НОВАЯ КРОВЬ (NEW BLOOD) - season 9 ==========
+        { season: 9, episode: 1, url: "https://s6.lomont.site/content/stream/films/s09e01_769935/hls/1080/index.m3u8", displayTitle: "Серия 1" },
+        { season: 9, episode: 2, url: "https://s6.lomont.site/content/stream/films/s09e02_769936/hls/1080/index.m3u8", displayTitle: "Серия 2" },
+        { season: 9, episode: 3, url: "https://s6.lomont.site/content/stream/films/s09e03_769937/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 9, episode: 4, url: "https://s6.lomont.site/content/stream/films/s09e04_769938/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 9, episode: 5, url: "https://s6.lomont.site/content/stream/films/s09e05_769939/hls/1080/index.m3u8", displayTitle: "Серия 5" },
+        { season: 9, episode: 6, url: "https://s6.lomont.site/content/stream/films/s09e06_769940/hls/1080/index.m3u8", displayTitle: "Серия 6" },
+        { season: 9, episode: 7, url: "https://s6.lomont.site/content/stream/films/s09e07_769941/hls/1080/index.m3u8", displayTitle: "Серия 7" },
+        { season: 9, episode: 8, url: "https://s6.lomont.site/content/stream/films/s09e08_769942/hls/1080/index.m3u8", displayTitle: "Серия 8" },
+        { season: 9, episode: 9, url: "https://s6.lomont.site/content/stream/films/s09e09_769943/hls/1080/index.m3u8", displayTitle: "Серия 9" },
+        { season: 9, episode: 10, url: "https://s6.lomont.site/content/stream/films/s09e10_769944/hls/1080/index.m3u8", displayTitle: "Серия 10" },
+        
+        // ========== 4. ДЕКСТЕР: ВОСКРЕШЕНИЕ (RESURRECTION) - season 10 ==========
+        { season: 10, episode: 1, url: "https://s7.lomont.site/content/stream/films/dexter.resurrection.s01e01.tvshows.1080_1027812/hls/1080/index.m3u8", displayTitle: "Серия 1" },
+        { season: 10, episode: 2, url: "https://s7.lomont.site/content/stream/films/dexter.resurrection.s01e02.tvshows.1080_1027813/hls/1080/index.m3u8", displayTitle: "Серия 2" },
+        { season: 10, episode: 3, url: "https://s7.lomont.site/content/stream/films/dexter.tvshow.s01.e03_1035574/hls/1080/index.m3u8", displayTitle: "Серия 3" },
+        { season: 10, episode: 4, url: "https://s6.lomont.site/content/stream/films/dexter.resurrection.s01e04.tvshows.1080_1042207/hls/1080/index.m3u8", displayTitle: "Серия 4" },
+        { season: 10, episode: 5, url: "https://s6.lomont.site/content/stream/films/dexter.resurrection.s01e05.tvshows.1080_1050448/hls/1080/index.m3u8", displayTitle: "Серия 5" },
+        { season: 10, episode: 6, url: "https://s6.lomont.site/content/stream/films/dexter.resurrection.tvshows.s01e06.1080_1057293/hls/1080/index.m3u8", displayTitle: "Серия 6" },
+        { season: 10, episode: 7, url: "https://s5.lomont.site/content/stream/films/dexter.resurrection.01e07_1068191/hls/1080/index.m3u8", displayTitle: "Серия 7" },
+        { season: 10, episode: 8, url: "https://s5.lomont.site/content/stream/films/dexter.resurrection.tvshows.s01e08.1080_1071357/hls/1080/index.m3u8", displayTitle: "Серия 8" },
+        { season: 10, episode: 9, url: "https://s8.lomont.site/content/stream/films/dexter.resurrection.s01e09.tvshows.1080_1075005/hls/1080/index.m3u8", displayTitle: "Серия 9" },
+        { season: 10, episode: 10, url: "https://s6.lomont.site/content/stream/films/dexter.resurrection.tvshows.s01e10.1080_1077017/hls/1080/index.m3u8", displayTitle: "Серия 10" }
+    ];
+
+    // DOM элементы
+    const video = document.getElementById('videoPlayer');
+    const currentLabelSpan = document.getElementById('currentEpisodeLabel');
+    const seasonsContainer = document.getElementById('seasonsContainer');
+    const loadingDiv = document.getElementById('loadingIndicator');
+    const autoplayCheckbox = document.getElementById('autoplayCheckbox');
+
+    let hls = null;
+    let currentActiveBtn = null;
+    let currentEpisodeIndex = null;
+    let autoplayEnabled = false;
+
+    function loadEpisode(episode, btnElement) {
+        if (!episode || !episode.url) return;
+        
+        loadingDiv.style.display = 'flex';
+        
+        if (hls) {
+            hls.destroy();
+            hls = null;
+        }
+        
+        if (currentActiveBtn) {
+            currentActiveBtn.classList.remove('active-ep');
+        }
+        if (btnElement) {
+            btnElement.classList.add('active-ep');
+            currentActiveBtn = btnElement;
+        }
+        
+        const foundIndex = episodesData.findIndex(e => e.url === episode.url);
+        if (foundIndex !== -1) currentEpisodeIndex = foundIndex;
+        
+        let showName = "";
+        if (episode.season === 0) showName = "Первородный грех — ";
+        else if (episode.season === 9) showName = "Новая кровь — ";
+        else if (episode.season === 10) showName = "Воскрешение — ";
+        else showName = `${episode.season} сезон — `;
+        currentLabelSpan.innerText = `${showName}${episode.displayTitle}`;
+        
+        const url = episode.url;
+        
+        if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = url;
+            const onLoaded = () => {
+                loadingDiv.style.display = 'none';
+                video.play().catch(e => console.warn("autoplay blocked", e));
+                video.removeEventListener('loadedmetadata', onLoaded);
+            };
+            video.addEventListener('loadedmetadata', onLoaded, { once: true });
+            video.addEventListener('error', () => {
+                loadingDiv.style.display = 'none';
+                currentLabelSpan.innerText = `${showName}${episode.displayTitle} (ошибка)`;
+            }, { once: true });
+            video.load();
+        } 
+        else if (Hls.isSupported()) {
+            hls = new Hls({ debug: false, enableWorker: true, lowLatencyMode: false });
+            hls.loadSource(url);
+            hls.attachMedia(video);
+            hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                loadingDiv.style.display = 'none';
+                video.play().catch(e => console.log("автоплей заблокирован", e));
+            });
+            hls.on(Hls.Events.ERROR, (event, data) => {
+                if (data.fatal) {
+                    loadingDiv.style.display = 'none';
+                    currentLabelSpan.innerText = `${showName}${episode.displayTitle} (ошибка потока)`;
+                } else {
+                    loadingDiv.style.display = 'none';
+                }
+            });
+        } 
+        else {
+            loadingDiv.style.display = 'none';
+            alert("Ваш браузер не поддерживает HLS.");
+            currentLabelSpan.innerText = `${showName}${episode.displayTitle} (не поддерживается)`;
+        }
+        
+        setTimeout(() => {
+            if (loadingDiv.style.display === 'flex') {
+                loadingDiv.style.display = 'none';
+                if (currentLabelSpan.innerText.includes(episode.displayTitle)) 
+                    currentLabelSpan.innerText = `${showName}${episode.displayTitle} (долгая загрузка)`;
+            }
+        }, 12000);
+    }
+    
+    function playNextEpisode() {
+        if (!autoplayEnabled) return;
+        if (currentEpisodeIndex === null) return;
+        const nextIndex = currentEpisodeIndex + 1;
+        if (nextIndex >= episodesData.length) {
+            console.log("Конец всей вселенной Декстера.");
+            return;
+        }
+        const nextEpisode = episodesData[nextIndex];
+        const nextButton = document.querySelector(`.ep-btn[data-season="${nextEpisode.season}"][data-episode="${nextEpisode.episode}"]`);
+        if (nextButton) {
+            loadEpisode(nextEpisode, nextButton);
+        } else {
+            loadEpisode(nextEpisode, null);
+        }
+    }
+    
+    video.addEventListener('ended', () => {
+        playNextEpisode();
+    });
+    
+    autoplayCheckbox.addEventListener('change', (e) => {
+        autoplayEnabled = e.target.checked;
+        console.log("Автопереключение:", autoplayEnabled ? "ВКЛ" : "ВЫКЛ");
+    });
+    
+    function buildUI() {
+        const seasonsMap = new Map();
+        episodesData.forEach(ep => {
+            if (!seasonsMap.has(ep.season)) {
+                seasonsMap.set(ep.season, []);
+            }
+            seasonsMap.get(ep.season).push(ep);
+        });
+        
+        const sortedSeasons = Array.from(seasonsMap.keys()).sort((a,b) => a-b);
+        
+        for (let season of sortedSeasons) {
+            const episodesList = seasonsMap.get(season);
+            episodesList.sort((a,b) => a.episode - b.episode);
+            
+            const seasonCard = document.createElement('div');
+            seasonCard.className = 'season-card';
+            if (season === 0) seasonCard.classList.add('prequel-card');
+            else if (season === 9) seasonCard.classList.add('newblood-card');
+            else if (season === 10) seasonCard.classList.add('resurrection-card');
+            
+            const seasonHeader = document.createElement('div');
+            seasonHeader.className = 'season-header';
+            
+            if (season === 0) {
+                seasonHeader.innerHTML = `<div class="season-number">🔪 ДЕКСТЕР: ПЕРВОРОДНЫЙ ГРЕХ</div><div class="season-sub">10 серий · приквел</div>`;
+            } else if (season === 9) {
+                seasonHeader.innerHTML = `<div class="season-number">🩸 ДЕКСТЕР: НОВАЯ КРОВЬ</div><div class="season-sub">10 серий · продолжение</div>`;
+            } else if (season === 10) {
+                seasonHeader.innerHTML = `<div class="season-number">⚰️ ДЕКСТЕР: ВОСКРЕШЕНИЕ</div><div class="season-sub">10 серий · финал</div>`;
+            } else {
+                seasonHeader.innerHTML = `<div class="season-number">СЕЗОН ${season}</div><div class="season-sub">${episodesList.length} серий · 1080p</div>`;
+            }
+            
+            const episodesGrid = document.createElement('div');
+            episodesGrid.className = 'episodes-grid';
+            
+            episodesList.forEach(ep => {
+                const btn = document.createElement('button');
+                btn.className = 'ep-btn';
+                btn.textContent = ep.displayTitle;
+                btn.setAttribute('data-season', ep.season);
+                btn.setAttribute('data-episode', ep.episode);
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loadEpisode(ep, btn);
+                });
+                episodesGrid.appendChild(btn);
+            });
+            
+            seasonCard.appendChild(seasonHeader);
+            seasonCard.appendChild(episodesGrid);
+            seasonsContainer.appendChild(seasonCard);
+        }
+        
+        // Автозагрузка первой серии (Первородный грех, Серия 1)
+        if (episodesData.length > 0) {
+            const firstEpisode = episodesData[0];
+            const firstButton = document.querySelector(`.ep-btn[data-season="${firstEpisode.season}"][data-episode="${firstEpisode.episode}"]`);
+            if (firstButton) {
+                loadEpisode(firstEpisode, firstButton);
+            } else {
+                loadEpisode(firstEpisode, null);
+            }
+        }
+    }
+    
+    buildUI();
+    
+    video.addEventListener('error', () => { loadingDiv.style.display = 'none'; });
+    video.addEventListener('playing', () => { loadingDiv.style.display = 'none'; });
+    video.addEventListener('waiting', () => { if (!video.paused) loadingDiv.style.display = 'flex'; });
+    video.addEventListener('canplay', () => { loadingDiv.style.display = 'none'; });
+</script>
+</body>
+</html>
