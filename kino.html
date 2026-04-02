@@ -3,86 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Кинотека - Прямые ссылки</title>
+    <title>Кинотека</title>
     <style>
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1a1a1a;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #141414;
             color: white;
+            margin: 0;
+            padding: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
         }
 
         h1 {
+            color: #e50914;
             margin-bottom: 30px;
-            color: #e50914; /* Цвет в стиле Netflix */
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            text-transform: uppercase;
+            letter-spacing: 2px;
         }
 
-        .button-container {
+        .container {
             display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 15px;
             width: 100%;
-            max-width: 400px;
+            max-width: 900px;
         }
 
         .movie-btn {
-            display: block;
-            padding: 15px 20px;
-            background-color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background-color: #2f2f2f;
             color: white;
             text-decoration: none;
             text-align: center;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.2s;
+            border-left: 4px solid #e50914;
         }
 
         .movie-btn:hover {
-            background-color: #e50914;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(229, 9, 20, 0.4);
-            border-color: transparent;
+            background-color: #404040;
+            transform: scale(1.02);
         }
 
-        .movie-btn:active {
-            transform: translateY(0);
+        .section-title {
+            grid-column: 1 / -1;
+            margin: 20px 0 10px 0;
+            font-size: 1.2em;
+            color: #aaa;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
         }
 
         footer {
-            margin-top: 40px;
-            font-size: 0.8em;
-            color: #777;
+            margin: 50px 0;
+            color: #555;
+            font-size: 0.9em;
         }
     </style>
 </head>
 <body>
 
-    <h1>Моя Кинотека</h1>
+    <h1>Кинотека</h1>
 
-    <div class="button-container">
+    <div class="container">
+        <div class="section-title">Сериалы</div>
         <a href="https://piggyuppy58.github.io/kino/dexter" class="movie-btn" target="_blank">Dexter</a>
-        
         <a href="https://piggyuppy58.github.io/kino/theboys" class="movie-btn" target="_blank">The Boys</a>
 
+        <div class="section-title">Разное</div>
         <a href="https://piggyuppy58.github.io/kino/fightclub.m3u8" class="movie-btn" target="_blank">Бойцовский клуб</a>
-
         <a href="https://piggyuppy58.github.io/kino/wolfofwallstreet.m3u8" class="movie-btn" target="_blank">Волк с Уолл стрит</a>
-
         <a href="https://piggyuppy58.github.io/kino/bigmom1.m3u8" class="movie-btn" target="_blank">Большая мамочка 1</a>
-
         <a href="https://piggyuppy58.github.io/kino/bigmom2.m3u8" class="movie-btn" target="_blank">Большая мамочка 2</a>
-
         <a href="https://piggyuppy58.github.io/kino/bigmom3.m3u8" class="movie-btn" target="_blank">Большая мамочка 3</a>
+
+        <div class="section-title">Крестный отец</div>
+        <a href="https://piggyuppy58.github.io/kino/godfather.m3u8" class="movie-btn" target="_blank">Крёстный отец / The Godfather</a>
+        <a href="https://piggyuppy58.github.io/kino/godfather2.m3u8" class="movie-btn" target="_blank">Крёстный отец 2 / The Godfather Part II</a>
+        <a href="https://piggyuppy58.github.io/kino/godfather3.m3u8" class="movie-btn" target="_blank">Крёстный отец 3 / The Godfather Part III</a>
+        
+        <div class="section-title">Комедии и Драмы</div>
+        <a href="https://piggyuppy58.github.io/kino/ted1.m3u8" class="movie-btn" target="_blank">Третий лишний / Ted</a>
+        <a href="https://piggyuppy58.github.io/kino/ted2.m3u8" class="movie-btn" target="_blank">Третий лишний 2 / Ted 2</a>
+        <a href="https://piggyuppy58.github.io/kino/superbad.m3u8" class="movie-btn" target="_blank">Супер перцы / Superbad</a>
+        <a href="https://piggyuppy58.github.io/kino/yesman.m3u8" class="movie-btn" target="_blank">Всегда говори да / Yes Man</a>
+        <a href="https://piggyuppy58.github.io/kino/greenbook.m3u8" class="movie-btn" target="_blank">Зеленая книга / Green Book</a>
+
+        <div class="section-title">Матрица</div>
+        <a href="https://piggyuppy58.github.io/kino/matrix1.m3u8" class="movie-btn" target="_blank">Матрица / The Matrix</a>
+        <a href="https://piggyuppy58.github.io/kino/matrix2.m3u8" class="movie-btn" target="_blank">Матрица: Перезагрузка / The Matrix Reloaded</a>
+        <a href="https://piggyuppy58.github.io/kino/matrix3.m3u8" class="movie-btn" target="_blank">Матрица: Революция / The Matrix Revolutions</a>
+        <a href="https://piggyuppy58.github.io/kino/matrix4.m3u8" class="movie-btn" target="_blank">Матрица: Воскрешение / The Matrix Resurrections</a>
     </div>
 
-    <footer>Нажмите на кнопку, чтобы открыть поток</footer>
+    <footer>Ссылки ведут на файлы .m3u8</footer>
 
 </body>
 </html>
