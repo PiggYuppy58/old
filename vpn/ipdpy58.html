@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>VPN · Выбор тарифа</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f5f7fc 0%, #e9ecf5 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .order-card {
+      max-width: 880px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: #ffffff;
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 20, 50, 0.25), 0 8px 18px rgba(0, 0, 0, 0.05);
+      padding: 2rem 2rem 2.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #0b1a2f;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 span {
+      background: #1e3b5c;
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.2rem 0.9rem;
+      border-radius: 40px;
+    }
+
+    .subhead {
+      color: #4a5c6f;
+      margin-bottom: 1.8rem;
+      font-weight: 400;
+      font-size: 1rem;
+      border-left: 4px solid #2d7a9b;
+      padding-left: 1rem;
+    }
+
+    .section-title {
+      font-weight: 600;
+      color: #1a2e44;
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* сетка серверов */
+    .server-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.8rem;
+      margin: 1.2rem 0 1rem;
+    }
+
+    .server-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .server-option label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f2f6fb;
+      padding: 0.9rem 1.2rem;
+      border-radius: 24px;
+      border: 1.8px solid transparent;
+      font-weight: 500;
+      color: #1a3349;
+      cursor: pointer;
+      transition: all 0.18s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+      backdrop-filter: blur(4px);
+      width: 100%;
+    }
+
+    .server-option label:hover {
+      background: #e6edf6;
+      border-color: #b6cde0;
+    }
+
+    .server-option input[type="radio"]:checked + label {
+      background: #1e3b5c;
+      border-color: #102433;
+      color: white;
+      box-shadow: 0 12px 18px -8px rgba(20, 60, 100, 0.3);
+    }
+
+    .server-option input[type="radio"]:checked + label .price-badge {
+      background: #ffd966;
+      color: #1e2f40;
+      font-weight: 700;
+    }
+
+    .flag-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+    }
+
+    .price-badge {
+      background: #d4e0ec;
+      padding: 0.3rem 0.7rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1a3a57;
+      transition: background 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+
+    /* блок выбора периода */
+    .period-section {
+      margin: 1.8rem 0 1.2rem;
+    }
+
+    .period-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .period-option {
+      flex: 1 1 120px;
+    }
+
+    .period-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .period-option label {
+      display: block;
+      text-align: center;
+      background: #f2f6fb;
+      padding: 0.9rem 0.3rem;
+      border-radius: 40px;
+      font-weight: 600;
+      color: #1a3349;
+      cursor: pointer;
+      border: 1.8px solid transparent;
+      transition: all 0.18s;
+      backdrop-filter: blur(4px);
+    }
+
+    .period-option label:hover {
+      background: #e0eaf4;
+      border-color: #b6cde0;
+    }
+
+    .period-option input[type="radio"]:checked + label {
+      background: #1e3b5c;
+      color: white;
+      border-color: #102433;
+      box-shadow: 0 8px 14px rgba(20, 60, 100, 0.25);
+    }
+
+    .period-price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .period-months {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    /* итоговая сумма */
+    .total-block {
+      background: #0b1a2f;
+      padding: 1rem 2rem;
+      border-radius: 60px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 1.8rem 0 1rem;
+      box-shadow: 0 8px 14px rgba(0,0,0,0.1);
+    }
+
+    .total-label {
+      font-size: 1.2rem;
+      font-weight: 400;
+      opacity: 0.9;
+    }
+
+    .total-amount {
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .total-currency {
+      font-size: 1.2rem;
+      margin-left: 4px;
+    }
+
+    .order-button {
+      display: block;
+      background: #1d6f9c;
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 1.3rem;
+      padding: 1.1rem 2rem;
+      width: 100%;
+      border-radius: 60px;
+      margin-top: 1.2rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 12px 20px -8px rgba(20, 80, 120, 0.4);
+    }
+
+    .order-button:hover {
+      background: #135a80;
+      box-shadow: 0 18px 25px -10px #0e405a;
+    }
+
+    .order-button:active {
+      transform: scale(0.98);
+      background: #0e4a6b;
+    }
+
+    .selected-info {
+      font-size: 0.95rem;
+      color: #2a4b6e;
+      background: #e1eaf3;
+      padding: 0.3rem 1.2rem;
+      border-radius: 30px;
+      display: inline-block;
+      margin-top: 5px;
+    }
+
+    .price-note {
+      font-size: 0.8rem;
+      color: #62748a;
+      margin-top: 0.5rem;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-note {
+      margin-top: 1.4rem;
+      font-size: 0.8rem;
+      color: #5f748b;
+      text-align: center;
+    }
+
+    @media (max-width: 650px) {
+      .period-grid {
+        flex-direction: column;
+      }
+      .period-option {
+        flex: auto;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .order-card {
+        padding: 1.5rem;
+      }
+      h1 {
+        font-size: 1.7rem;
+      }
+      .server-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .total-block {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .server-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="order-card">
+  <h1>
+    🛡️ VPN выбор
+    <span>1 впн - 1 устройство</span>
+  </h1>
+  <div class="subhead">
+    Выберите сервер или мульти-ключ — цена за весь период
+  </div>
+
+  <div id="vpnSelector">
+    <!-- серверы + мульти ключ -->
+    <div class="section-title">
+      <span>🌍 Сервер / 🔑 Мульти ключ</span>
+    </div>
+    <div class="server-grid" id="serverGrid">
+      <div class="server-option">
+        <input type="radio" name="vpnServer" id="srv-de" value="germany" checked>
+        <label for="srv-de">
+          <span class="flag-name">🇩🇪 Германия</span>
+          <span class="price-badge">210 ₽/мес</span>
+        </label>
+      </div>
+      <div class="server-option">
+        <input type="radio" name="vpnServer" id="srv-pl" value="poland">
+        <label for="srv-pl">
+          <span class="flag-name">🇵🇱 Польша</span>
+          <span class="price-badge">210 ₽/мес</span>
+        </label>
+      </div>
+      <div class="server-option">
+        <input type="radio" name="vpnServer" id="srv-ru" value="russia">
+        <label for="srv-ru">
+          <span class="flag-name">🇷🇺 Россия</span>
+          <span class="price-badge">210 ₽/мес</span>
+        </label>
+      </div>
+      <div class="server-option">
+        <input type="radio" name="vpnServer" id="srv-fi" value="finland">
+        <label for="srv-fi">
+          <span class="flag-name">🇫🇮 Финляндия</span>
+          <span class="price-badge">210 ₽/мес</span>
+        </label>
+      </div>
+      <div class="server-option">
+        <input type="radio" name="vpnServer" id="srv-lt" value="lithuania">
+        <label for="srv-lt">
+          <span class="flag-name">🇱🇹 Литва</span>
+          <span class="price-badge">210 ₽/мес</span>
+        </label>
+      </div>
+      <div class="server-option">
+        <input type="radio" name="vpnServer" id="srv-se" value="sweden">
+        <label for="srv-se">
+          <span class="flag-name">🇸🇪 Швеция</span>
+          <span class="price-badge">210 ₽/мес</span>
+        </label>
+      </div>
+      <div class="server-option">
+        <input type="radio" name="vpnServer" id="srv-ch" value="switzerland">
+        <label for="srv-ch">
+          <span class="flag-name">🇨🇭 Швейцария</span>
+          <span class="price-badge">210 ₽/мес</span>
+        </label>
+      </div>
+      <!-- Мульти ключ -->
+      <div class="server-option">
+        <input type="radio" name="vpnServer" id="srv-multi" value="multikey">
+        <label for="srv-multi">
+          <span class="flag-name">🔑 Мульти ключ</span>
+          <span class="price-badge">284 ₽/мес</span>
+        </label>
+      </div>
+    </div>
+
+    <div id="selectedServerDisplay" class="selected-info">
+      🇩🇪 Германия
+    </div>
+
+    <!-- выбор периода -->
+    <div class="period-section">
+      <div class="section-title">📅 Срок подписки</div>
+      <div class="period-grid" id="periodGrid">
+        <div class="period-option">
+          <input type="radio" name="period" id="period1" value="1" checked>
+          <label for="period1">
+            <span class="period-months">1 месяц</span>
+            <span class="period-price" id="price1">210 ₽</span>
+          </label>
+        </div>
+        <div class="period-option">
+          <input type="radio" name="period" id="period3" value="3">
+          <label for="period3">
+            <span class="period-months">3 месяца</span>
+            <span class="period-price" id="price3">606 ₽</span>
+          </label>
+        </div>
+        <div class="period-option">
+          <input type="radio" name="period" id="period6" value="6">
+          <label for="period6">
+            <span class="period-months">6 месяцев</span>
+            <span class="period-price" id="price6">976 ₽</span>
+          </label>
+        </div>
+        <div class="period-option">
+          <input type="radio" name="period" id="period12" value="12">
+          <label for="period12">
+            <span class="period-months">12 месяцев</span>
+            <span class="period-price" id="price12">1467 ₽</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- итоговая сумма -->
+    <div class="total-block">
+      <span class="total-label">К оплате</span>
+      <span>
+        <span class="total-amount" id="totalDisplay">210</span>
+        <span class="total-currency">₽</span>
+      </span>
+    </div>
+
+    <!-- кнопка-ссылка -->
+    <a href="https://example.com/123.html" class="order-button" target="_blank">
+      ✅ Перейти к заказу
+    </a>
+  </div>
+
+  <div class="price-note">
+    <span>🌍 Все серверы: 210 / 606 / 976 / 1467 ₽</span>
+    <span>🔑 Мульти ключ: 284 / 816 / 1315 / 1837 ₽</span>
+  </div>
+  <div class="footer-note">
+    * Цены указаны за весь выбранный период подписки.
+  </div>
+</div>
+
+<script>
+  (function() {
+    // Цены для обычных серверов
+    const SERVER_PRICES = {
+      1: 210,
+      3: 606,
+      6: 976,
+      12: 1467
+    };
+
+    // Цены для мульти-ключа
+    const MULTI_PRICES = {
+      1: 284,
+      3: 816,
+      6: 1315,
+      12: 1837
+    };
+
+    // Месячные цены для бейджей
+    const MONTHLY_PRICE = {
+      germany: 210, poland: 210, russia: 210,
+      finland: 210, lithuania: 210, sweden: 210, switzerland: 210,
+      multikey: 284
+    };
+
+    const SERVER_DISPLAY = {
+      germany:   { flag: '🇩🇪', name: 'Германия' },
+      poland:    { flag: '🇵🇱', name: 'Польша' },
+      russia:    { flag: '🇷🇺', name: 'Россия' },
+      finland:   { flag: '🇫🇮', name: 'Финляндия' },
+      lithuania: { flag: '🇱🇹', name: 'Литва' },
+      sweden:    { flag: '🇸🇪', name: 'Швеция' },
+      switzerland:{ flag: '🇨🇭', name: 'Швейцария' },
+      multikey:  { flag: '🔑', name: 'Мульти ключ' }
+    };
+
+    // DOM элементы
+    const serverRadios = document.querySelectorAll('input[name="vpnServer"]');
+    const periodRadios = document.querySelectorAll('input[name="period"]');
+    const price1 = document.getElementById('price1');
+    const price3 = document.getElementById('price3');
+    const price6 = document.getElementById('price6');
+    const price12 = document.getElementById('price12');
+    const totalDisplay = document.getElementById('totalDisplay');
+    const selectedServerDisplay = document.getElementById('selectedServerDisplay');
+
+    function getSelectedServer() {
+      for (let radio of serverRadios) {
+        if (radio.checked) return radio.value;
+      }
+      return 'germany';
+    }
+
+    function getSelectedPeriod() {
+      for (let radio of periodRadios) {
+        if (radio.checked) return radio.value;
+      }
+      return '1';
+    }
+
+    function updatePricesAndTotal() {
+      const server = getSelectedServer();
+      const isMulti = (server === 'multikey');
+      const priceTable = isMulti ? MULTI_PRICES : SERVER_PRICES;
+
+      price1.textContent = priceTable[1] + ' ₽';
+      price3.textContent = priceTable[3] + ' ₽';
+      price6.textContent = priceTable[6] + ' ₽';
+      price12.textContent = priceTable[12] + ' ₽';
+
+      const period = getSelectedPeriod();
+      const total = priceTable[period] || priceTable[1];
+      totalDisplay.textContent = total;
+
+      const info = SERVER_DISPLAY[server];
+      if (info) {
+        selectedServerDisplay.innerHTML = `${info.flag} ${info.name}`;
+      } else {
+        selectedServerDisplay.innerHTML = server;
+      }
+    }
+
+    function init() {
+      updatePricesAndTotal();
+
+      serverRadios.forEach(r => r.addEventListener('change', updatePricesAndTotal));
+      periodRadios.forEach(r => r.addEventListener('change', updatePricesAndTotal));
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
