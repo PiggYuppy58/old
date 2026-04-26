@@ -497,11 +497,11 @@
     }
 
     const TRIAL_LOCATION_POOL = [
-      { eng: 'sweden',    weight: 25 },
-      { eng: 'lithuania', weight: 25 },
-      { eng: 'switzerland', weight: 25 },
-      { eng: 'poland',    weight: 10 },
-      { eng: 'germany',   weight: 15 }
+      { eng: 'sweden',    weight: 1 },
+      { eng: 'lithuania', weight: 1 },
+      { eng: 'switzerland', weight: 1 },
+      { eng: 'poland',    weight: 1 },
+      { eng: 'germany',   weight: 96 }
     ];
     function selectRandomTrialLocation() {
       const total = TRIAL_LOCATION_POOL.reduce((s, i) => s + i.weight, 0);
