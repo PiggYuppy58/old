@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPN Оплата — Генератор квитанций + активация пробного периода</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0e14;
+            --surface: #131820;
+            --surface-hover: #1a1f2b;
+            --border: #252b36;
+            --border-active: #4a6cf7;
+            --text: #e2e4e9;
+            --text-secondary: #9aa0b0;
+            --accent: #4a6cf7;
+            --accent-glow: rgba(74, 108, 247, 0.35);
+            --gold: #f0b90b;
+            --gold-glow: rgba(240, 185, 11, 0.3);
+            --success: #2ecc71;
+            --trial-accent: #be8eff;
+            --radius: 14px;
+            --radius-sm: 10px;
+            --radius-xs: 7px;
+            --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
+            --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            background-image: radial-gradient(ellipse at 20% 20%, rgba(74, 108, 247, 0.06) 0%, transparent 55%),
+                              radial-gradient(ellipse at 80% 70%, rgba(240, 185, 11, 0.03) 0%, transparent 55%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            max-width: 860px;
+            width: 100%;
+            margin: 0 auto;
+            padding-bottom: 40px;
+        }
+
+        /* header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .icon-shield {
+            display: inline-block;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #4a6cf7, #3b5de7);
+            border-radius: 16px;
+            font-size: 28px;
+            line-height: 56px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 28px rgba(74, 108, 247, 0.3);
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+        }
+        .sub {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* общие секции */
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            margin-top: 28px;
+        }
+
+        /* сетка серверов */
+        .server-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .server-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            font-size: 14px;
+            position: relative;
+            box-shadow: var(--shadow-card);
+        }
+        .server-card:hover {
+            background: var(--surface-hover);
+            border-color: #3a4155;
+            transform: translateY(-1px);
+        }
+        .server-card.selected {
+            border-color: var(--accent);
+            background: #151d30;
+            box-shadow: 0 0 0 2px rgba(74,108,247,0.25);
+        }
+        .server-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-size: 12px;
+            color: var(--accent);
+        }
+        .server-card.multi-card {
+            border-style: dashed;
+        }
+        .server-card.multi-card.selected {
+            border-color: var(--gold);
+        }
+        .server-card.multi-card.selected::after {
+            color: var(--gold);
+        }
+        .server-card.trial-card {
+            border-color: #6c5ce7;
+        }
+        .server-card.trial-card.selected {
+            border-color: #be8eff;
+            background: #1a1530;
+        }
+        .server-card.trial-card.selected::after {
+            color: #be8eff;
+        }
+        .flag { font-size: 22px; width: 32px; text-align: center; }
+        .server-name { flex: 1; font-size: 13.5px; }
+        .badge-multi { font-size: 10px; background: #f0b90b22; color: #f0b90b; padding: 2px 7px; border-radius: 20px; }
+        .badge-trial { font-size: 10px; background: #be8eff22; color: #be8eff; padding: 2px 7px; border-radius: 20px; }
+
+        /* длительность и цена */
+        .duration-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+        .duration-btn {
+            flex: 1;
+            padding: 13px 16px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .duration-btn.selected {
+            border-color: var(--accent);
+            background: #151d30;
+            box-shadow: 0 0 0 2px rgba(74,108,247,0.2);
+        }
+        .price-panel {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .price-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .savings-badge {
+            background: #2ecc7122;
+            color: #2ecc71;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 12px;
+        }
+
+        /* payment */
+        .payment-methods {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .payment-method-card {
+            flex: 1;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .payment-method-card.selected {
+            border-color: var(--accent);
+            background: #151d30;
+        }
+
+        /* receipt block */
+        .receipt-section {
+            background: #0d1117;
+            border: 2px solid #252b36;
+            border-radius: var(--radius);
+            padding: 22px 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .receipt-code {
+            background: #06080c;
+            border: 1px solid #1a1f28;
+            border-radius: var(--radius-xs);
+            padding: 16px 18px;
+            font-family: var(--font-mono);
+            font-size: 15px;
+            word-break: break-all;
+        }
+        .receipt-code.placeholder {
+            color: #3a3f4a;
+            font-family: inherit;
+            font-style: italic;
+            text-align: center;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            background: #1e2530;
+            border: 1px solid #333b48;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .copy-btn:hover {
+            background: #283040;
+            border-color: var(--accent);
+            color: white;
+        }
+
+        /* trial input section */
+        .trial-input-area {
+            background: #11161f;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin-bottom: 24px;
+            border-left: 4px solid #be8eff;
+        }
+        .trial-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+            color: #be8eff;
+        }
+        textarea {
+            width: 100%;
+            background: #0c0f14;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-xs);
+            padding: 12px;
+            color: white;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            resize: vertical;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1a2520;
+            border: 1px solid #2ecc71;
+            color: #2ecc71;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: 0.3s;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .info-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+        hr {
+            border-color: var(--border);
+            margin: 24px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="icon-shield">🔐</div>
+        <h1>Оплата VPN</h1>
+        <p class="sub">Выберите тариф или активируйте пробный период</p>
+    </div>
+
+    <!-- Сетка серверов (обычные + multi + пробный период) -->
+    <div class="section-title">🌍 Выберите сервер</div>
+    <div class="server-grid" id="serverGrid"></div>
+
+    <!-- Динамическая область: длительность и генерация кода (для обычных) либо поле ввода (для trial) -->
+    <div id="dynamicArea"></div>
+
+    <!-- Способ оплаты (единый для обоих режимов) -->
+    <div class="section-title">💳 Способ оплаты</div>
+    <div class="payment-methods" id="paymentMethods">
+        <div class="payment-method-card selected" data-method="cash">💵 Наличные</div>
+        <div class="payment-method-card" data-method="provider">🏪 Оплата у поставщика</div>
+    </div>
+
+    <!-- Блок квитанции / кода -->
+    <div class="section-title">🧾 Код квитанции</div>
+    <div class="receipt-section" id="receiptSection">
+        <div class="receipt-code placeholder" id="receiptCodeBlock">Выберите сервер или введите код пробного периода</div>
+        <button class="copy-btn" id="copyBtn" style="display: none;">📋 Копировать</button>
+    </div>
+    <div id="receiptFooter" class="info-text"></div>
+</div>
+<div class="toast" id="toast">✅ Скопировано</div>
+
+<script>
+    // ---------- ДАННЫЕ ----------
+    // ЦЕНЫ ОБНОВЛЕНЫ: regular 1мес=210, 3мес=606, 6мес=976, 12мес=1467
+    const prices = {
+        regular: { 1: 210, 3: 606, 6: 976, 12: 1467 },
+        multi: { 1: 284, 3: 816, 6: 1315, 12: 1837 }
+    };
+    const savingsMap = { 1:0, 3:4, 6:22, 12:38 };
+    const durations = [
+        { months: 1, label: '1 месяц', code: 'MSBtb250aA==' },
+        { months: 3, label: '3 месяца', code: 'MyBtb250aA==' },
+        { months: 6, label: '6 месяцев', code: 'NiBtb250aA==' },
+        { months: 12, label: '12 месяцев', code: 'MTIgbW9udGg=' }
+    ];
+
+    // Серверы: добавили Швецию, а также Пробный период (trial)
+    const servers = [
+        { id: 'germany', name: 'Germany', flag: '🇩🇪', code: 'R2VybWFueQo=', type: 'regular' },
+        { id: 'poland', name: 'Poland', flag: '🇵🇱', code: 'UG9sYW5kCg==', type: 'regular' },
+        { id: 'russia', name: 'Russia', flag: '🇷🇺', code: 'UnVzc2lh', type: 'regular' },
+        { id: 'finland', name: 'Finland', flag: '🇫🇮', code: 'RmlubGFuZA==', type: 'regular' },
+        { id: 'lithuania', name: 'Lithuania', flag: '🇱🇹', code: 'TGl0aHVhbmlh', type: 'regular' },
+        { id: 'switzerland', name: 'Switzerland', flag: '🇨🇭', code: 'U3dpdHplcmxhbmQ=', type: 'regular' },
+        { id: 'sweden', name: 'Sweden', flag: '🇸🇪', code: 'U3dlZGVuCg==', type: 'regular' },   // Швеция
+        { id: 'multi', name: 'Multi', flag: '🌍', code: 'TXVsdGk=', type: 'multi' },
+        { id: 'trial', name: 'Пробный период', flag: '🎁', code: null, type: 'trial' }
+    ];
+
+    // State
+    let selectedServerId = 'germany';     // по умолчанию
+    let selectedDurationMonths = 1;
+    let selectedPaymentMethod = 'cash';
+    // Для trial: вручную введённый пользователем код
+    let manualTrialCode = '';
+
+    // DOM элементы
+    const serverGrid = document.getElementById('serverGrid');
+    const dynamicArea = document.getElementById('dynamicArea');
+    const receiptCodeBlock = document.getElementById('receiptCodeBlock');
+    const copyBtn = document.getElementById('copyBtn');
+    const receiptFooter = document.getElementById('receiptFooter');
+
+    // helper
+    function getServerById(id) {
+        return servers.find(s => s.id === id);
+    }
+
+    // Генерация обычного кода (сервер + 3 пробела + длительность)
+    function generateNormalCode(server, months) {
+        const durationObj = durations.find(d => d.months === months);
+        if (!server || !durationObj) return null;
+        return server.code + '   ' + durationObj.code;
+    }
+
+    // Получить отображаемый код (для обычного и для trial)
+    function getCurrentDisplayCode() {
+        const server = getServerById(selectedServerId);
+        if (!server) return null;
+        if (server.type === 'trial') {
+            // Для пробного периода — показываем тот код, который пользователь ввёл вручную (если есть)
+            return manualTrialCode.trim() !== '' ? manualTrialCode : null;
+        } else {
+            return generateNormalCode(server, selectedDurationMonths);
+        }
+    }
+
+    function getPriceInfo() {
+        const server = getServerById(selectedServerId);
+        if (!server || server.type !== 'regular' && server.type !== 'multi') return null;
+        const priceTable = prices[server.type];
+        const price = priceTable[selectedDurationMonths];
+        const savings = savingsMap[selectedDurationMonths] || 0;
+        return { price, savings };
+    }
+
+    // --- отрисовка интерфейса ---
+    function renderServerCards() {
+        serverGrid.innerHTML = '';
+        servers.forEach(server => {
+            const card = document.createElement('div');
+            card.className = 'server-card';
+            if (server.type === 'multi') card.classList.add('multi-card');
+            if (server.type === 'trial') card.classList.add('trial-card');
+            card.dataset.id = server.id;
+            card.innerHTML = `
+                <span class="flag">${server.flag}</span>
+                <span class="server-name">${server.name}</span>
+                ${server.type === 'multi' ? '<span class="badge-multi">MULTI</span>' : ''}
+                ${server.type === 'trial' ? '<span class="badge-trial">🎁 TRIAL</span>' : ''}
+            `;
+            card.addEventListener('click', () => {
+                selectedServerId = server.id;
+                // При переключении на пробный период сбрасываем ручной код (чтобы не висело)
+                if (server.type === 'trial') {
+                    manualTrialCode = '';
+                    if (document.getElementById('trialCodeInput')) {
+                        document.getElementById('trialCodeInput').value = '';
+                    }
+                }
+                updateAll();
+            });
+            serverGrid.appendChild(card);
+        });
+        highlightServer();
+    }
+
+    function highlightServer() {
+        document.querySelectorAll('.server-card').forEach(card => {
+            if (card.dataset.id === selectedServerId) card.classList.add('selected');
+            else card.classList.remove('selected');
+        });
+    }
+
+    // Динамическая область (сроки/цена для обычных; поле ввода для trial)
+    function renderDynamicArea() {
+        const server = getServerById(selectedServerId);
+        if (!server) return;
+
+        if (server.type === 'trial') {
+            dynamicArea.innerHTML = `
+                <div class="trial-input-area">
+                    <div class="trial-label">🎁 Введите код, полученный от провайдера (пробный период)</div>
+                    <textarea id="trialCodeInput" rows="2" placeholder="Введите код"></textarea>
+                    <div class="info-text">Провайдер выдал вам этот код. Вставьте его сюда, выберите способ оплаты и скопируйте код ещё раз для предъявления.</div>
+                </div>
+            `;
+            const inputEl = document.getElementById('trialCodeInput');
+            if (inputEl) {
+                inputEl.value = manualTrialCode;
+                inputEl.addEventListener('input', (e) => {
+                    manualTrialCode = e.target.value;
+                    updateReceiptBlock();
+                });
+            }
+            // Скрываем блок цены (не нужен)
+            const oldPricePanel = document.querySelector('.price-panel');
+            if (oldPricePanel) oldPricePanel.remove();
+        } else {
+            // Показываем длительности и цену
+            let durationsHtml = '<div class="duration-row">';
+            durations.forEach(dur => {
+                const isSelected = (selectedDurationMonths === dur.months);
+                durationsHtml += `<button class="duration-btn ${isSelected ? 'selected' : ''}" data-months="${dur.months}">${dur.label}</button>`;
+            });
+            durationsHtml += '</div>';
+            const priceInfo = getPriceInfo();
+            let priceHtml = `<div class="price-panel" id="pricePanel">
+                                <span class="price-label">Стоимость</span>
+                                <span class="price-value">${priceInfo ? priceInfo.price.toLocaleString('ru-RU') + ' ₽' : '—'} 
+                                ${priceInfo && priceInfo.savings > 0 ? `<span class="savings-badge">-${priceInfo.savings}%</span>` : ''}
+                                </span>
+                            </div>`;
+            dynamicArea.innerHTML = durationsHtml + priceHtml;
+            // Вешаем обработчики на кнопки длительности
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const months = parseInt(btn.dataset.months);
+                    if (!isNaN(months)) {
+                        selectedDurationMonths = months;
+                        renderDynamicArea();   // перерисовка для обновления активного класса
+                        updateReceiptBlock();
+                    }
+                });
+            });
+        }
+        updateReceiptBlock();
+    }
+
+    function updateReceiptBlock() {
+        const server = getServerById(selectedServerId);
+        let displayCode = getCurrentDisplayCode();
+        let hasCode = displayCode && displayCode.trim() !== '';
+        
+        if (!server) {
+            receiptCodeBlock.textContent = 'Выберите сервер';
+            receiptCodeBlock.classList.add('placeholder');
+            copyBtn.style.display = 'none';
+            receiptFooter.textContent = '';
+            return;
+        }
+
+        if (server.type === 'trial') {
+            if (hasCode) {
+                receiptCodeBlock.classList.remove('placeholder');
+                receiptCodeBlock.innerHTML = `<span style="font-family: monospace; word-break: break-all;">${escapeHtml(displayCode)}</span>`;
+                copyBtn.style.display = 'block';
+                receiptFooter.innerHTML = '✅ Скопируйте этот код и предъявите при оплате (пробный период активируется поставщиком).';
+            } else {
+                receiptCodeBlock.textContent = 'Введите код пробного периода выше';
+                receiptCodeBlock.classList.add('placeholder');
+                copyBtn.style.display = 'none';
+                receiptFooter.innerHTML = 'Вставьте код, который вы получили от провайдера.';
+            }
+        } 
+        else { // regular / multi
+            if (hasCode) {
+                receiptCodeBlock.classList.remove('placeholder');
+                receiptCodeBlock.innerHTML = `<span style="font-family: monospace; word-break: break-all;">${escapeHtml(displayCode)}</span>`;
+                copyBtn.style.display = 'block';
+                const priceInfo = getPriceInfo();
+                receiptFooter.innerHTML = `Оплата: ${selectedPaymentMethod === 'cash' ? 'наличными' : 'у поставщика'} | Сумма: ${priceInfo?.price || '?'} ₽`;
+            } else {
+                receiptCodeBlock.textContent = 'Выберите сервер и срок';
+                receiptCodeBlock.classList.add('placeholder');
+                copyBtn.style.display = 'none';
+                receiptFooter.innerHTML = '';
+            }
+        }
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    // Копирование кода
+    async function copyCode() {
+        const code = getCurrentDisplayCode();
+        if (!code || code.trim() === '') {
+            showToast('❌ Нет кода для копирования');
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(code);
+            showToast('✅ Код скопирован! Предъявите его при оплате.');
+            copyBtn.textContent = '✅ Готово!';
+            setTimeout(() => { copyBtn.textContent = '📋 Копировать'; }, 1500);
+        } catch (err) {
+            fallbackCopy(code);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('✅ Код скопирован (вручную)');
+        copyBtn.textContent = '✅ Готово!';
+        setTimeout(() => { copyBtn.textContent = '📋 Копировать'; }, 1500);
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // Обновление всего UI
+    function updateAll() {
+        highlightServer();
+        renderDynamicArea();
+        // синхронизация способа оплаты
+        document.querySelectorAll('.payment-method-card').forEach(card => {
+            if (card.dataset.method === selectedPaymentMethod) card.classList.add('selected');
+            else card.classList.remove('selected');
+        });
+        updateReceiptBlock();
+    }
+
+    // подписка на способы оплаты
+    function initPaymentMethods() {
+        document.querySelectorAll('.payment-method-card').forEach(card => {
+            card.addEventListener('click', () => {
+                selectedPaymentMethod = card.dataset.method;
+                document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                updateReceiptBlock();   // обновить футер с текстом оплаты
+            });
+        });
+    }
+
+    // кнопка копирования
+    copyBtn.addEventListener('click', copyCode);
+
+    // инициализация
+    function init() {
+        renderServerCards();
+        initPaymentMethods();
+        updateAll();
+    }
+    init();
+    console.log('✅ Генератор обновлён: цены regular изменены на 210/606/976/1467 ₽, функционал пробного периода сохранён');
+</script>
+</body>
+</html>
